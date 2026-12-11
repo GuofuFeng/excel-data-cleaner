@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller build output
+dist/
+
+# 证书文件（包含私钥，不要提交）
+*.pfx
+*.p12
+code-signing-cert.*
+公钥证书.cer
+
+# 测试输出（保留输入测试数据）
+清理前.xlsx
+清理后.xlsx
+清理后_测试输出.xlsx
+test_output.xlsx
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Monitor 日志
+monitor.log
+
