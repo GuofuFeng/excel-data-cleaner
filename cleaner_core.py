@@ -77,12 +77,18 @@ def clean(src_path: str, dst_path: str | None = None) -> dict:
     if dst_path is None:
         dst_path = _make_output_path(src_path)
 
-    src_wb = openpyxl.load_workbook(src_path, read_only=True, data_only=True)
+    src_wb = openpyxl.load_workbook(src_path, data_only=False)
     src_ws = src_wb.worksheets[0]
 
     out_wb = openpyxl.Workbook()
     out_ws = out_wb.active
     out_ws.title = "Sheet1"
+
+    # 从源文件复制列宽信息
+    if 'A' in src_ws.column_dimensions:
+        src_col_width = src_ws.column_dimensions['A'].width
+        if src_col_width:
+            out_ws.column_dimensions['A'].width = src_col_width
 
     # 收集所有行
     all_values = []
