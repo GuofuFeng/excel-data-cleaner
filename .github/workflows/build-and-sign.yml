@@ -1,0 +1,57 @@
+name: Build and Sign
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.12'
+
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+        pip install pyinstaller
+
+    - name: Build exe
+      run: |
+        pyinstaller build_spec/Excel清理工具.spec
+
+    - name: Upload to SignPath
+      run: |
+        # 下载 SignPath CLI
+        $ProgressPreference = 'SilentlyContinue'
+        Invoke-WebRequest -Uri "https://releases.signpath.io/SignPath-cli-latest.zip" -OutFile SignPath-cli.zip
+        Expand-Archive SignPath-cli.zip -DestinationPath SignPath-cli
+
+        # 提交签名请求
+        $exe = "dist/Excel清理工具.exe"
+
+        # 使用 test-signing 策略（等 release-signing 证书就绪后改为 release-signing）
+        SignPath-cli\SignPath.exe sign-and-download `
+          --organization-id ${{ secrets.SIGNPATH_ORGANIZATION_ID }} `
+          --api-token ${{ secrets.SIGNPATH_API_TOKEN }} `
+          --project-slug excel-data-cleaner `
+          --signing-policy-slug test-signing `
+          --input-artifact-path $exe `
+          --output-artifact-path $exe `
+          --wait-for-completion
+
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      with:
+        files: dist/Excel清理工具.exe
+        draft: false
+        prerelease: ${{ contains(github.ref, 'alpha') || contains(github.ref, 'beta') }}
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
